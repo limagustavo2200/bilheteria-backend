@@ -35,3 +35,6 @@ out/
 
 ### VS Code ###
 .vscode/
+
+### Documentos de trabalho (fora do repositório) ###
+docs/plano-de-sprints.md
