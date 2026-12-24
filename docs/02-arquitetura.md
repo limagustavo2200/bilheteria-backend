@@ -327,7 +327,8 @@ Um banco por serviço (na mesma instância Postgres em ambiente local, com usuá
 
 Convenções Liquibase (por serviço):
 
-- Changelog master em `src/main/resources/db/changelog/db.changelog-master.yaml`, incluindo arquivos numerados `NNN-descricao.yaml`.
+- Changelog master em `src/main/resources/db/changelog/db.changelog-master.yaml`, que carrega com `includeAll` todos os arquivos de `db/changelog/migrations/`.
+- Migrações nomeadas pela data e hora de criação, `AAAA-MM-DD-HHmm-descricao.yaml`, executadas em ordem alfabética. O `id` do changeset repete o nome do arquivo.
 - Mudanças descritas em YAML (`createTable`, `addColumn`); SQL embutido só onde o YAML não cobre, como índices parciais.
 - Um changeset por alteração lógica; `rollback` explícito quando o Liquibase não o gera sozinho.
 - Changeset aplicado nunca é editado; correções entram como novo changeset.
