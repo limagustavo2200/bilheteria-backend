@@ -1,0 +1,7 @@
+databaseChangeLog:
+  - changeSet:
+      id: 2026-12-24-1845-baseline
+      author: gustavo
+      changes:
+        - tagDatabase:
+            tag: baseline
