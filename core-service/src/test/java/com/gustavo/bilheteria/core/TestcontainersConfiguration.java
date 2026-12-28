@@ -25,6 +25,7 @@ class TestcontainersConfiguration {
 
 	@Bean
 	@ServiceConnection(name = "redis")
+	@SuppressWarnings("resource")
 	GenericContainer<?> redisContainer() {
 		return new GenericContainer<>(DockerImageName.parse("redis:7")).withExposedPorts(6379);
 	}
