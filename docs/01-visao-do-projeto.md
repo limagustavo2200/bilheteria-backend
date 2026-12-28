@@ -137,6 +137,14 @@ O organizador consegue ver, para cada evento seu:
 - quanto foi arrecadado;
 - quantas pessoas já entraram no dia do evento.
 
+### 5.11 Contas de usuário
+
+- Para comprar, a pessoa cria uma conta com nome, e-mail e senha.
+- Não podem existir duas contas com o mesmo e-mail.
+- Toda conta nova começa como comprador. Só o administrador pode transformar uma conta em organizador, porteiro ou administrador.
+- O administrador pode desativar uma conta. Uma conta desativada não consegue entrar no sistema, mas seus dados e suas compras continuam guardados.
+- Uma conta desativada pode ser reativada pelo administrador.
+
 ## 6. O que o sistema precisa garantir sempre
 
 Estas são as promessas mais importantes. Se uma delas quebrar, o sistema falhou.

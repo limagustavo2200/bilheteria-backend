@@ -142,6 +142,7 @@ com.gustavo.bilheteria.core
 Regras (validadas por ArchUnit em cada serviço):
 
 - `domain` não depende de nada (nem Spring, nem JPA). A entidade de domínio e a entidade JPA são classes separadas, e a conversão entre elas fica em `infra/repository`.
+- A única exceção é o Lombok, que atua só na compilação. No domínio, o uso fica restrito a `@Getter` e `@EqualsAndHashCode`; `@Setter`, `@Data` e construtores gerados não são usados.
 - `application` depende só de `domain`.
 - `infra` depende de `application` e `domain`.
 - Dentro do core, um módulo só acessa outro pelos casos de uso (`application/usecase`), nunca pelo `domain` ou `infra` do vizinho.
@@ -157,6 +158,8 @@ Os módulos do core se chamam **em processo e na mesma transação** quando a co
 **User** (core / identity)
 - E-mail único, senha armazenada com hash BCrypt, nome e role (`BUYER`, `ORGANIZER`, `STAFF`, `ADMIN`).
 - O cadastro público cria apenas `BUYER`. As demais roles são atribuídas por um `ADMIN`.
+- A conta pode ser desativada e reativada por um `ADMIN`. Usuário inativo não se autentica (RN 5.11).
+- Guarda `createdAt` e `updatedAt`. O `updatedAt` é atualizado pelos métodos de negócio que alteram o usuário, não pela persistência.
 
 **Event** (core / catalog)
 - Estados: `DRAFT → PUBLISHED → ON_SALE → SALES_CLOSED → FINISHED`, e `CANCELLED` a partir de qualquer estado anterior a `FINISHED`.
@@ -209,7 +212,7 @@ Cada item abaixo vira um **ADR** em `docs/adr/`.
 
 Autenticação stateless com JWT emitido pela própria aplicação. Não é OAuth 2.0: não há servidor de autorização separado nem os fluxos do protocolo.
 
-- `POST /auth/register` cria um usuário `BUYER`; `POST /auth/login` confere e-mail e senha e devolve o token.
+- `POST /auth/register` cria um usuário `BUYER`; `POST /auth/login` confere e-mail e senha e devolve o token. Conta desativada tem o login recusado.
 - O token é assinado com a chave privada RSA do core (`NimbusJwtEncoder`) e carrega `sub` (id do usuário), `email`, `role`, `iat` e `exp`. Validade curta, de 30 minutos.
 - A validação usa o Spring Security OAuth2 Resource Server apontado para a chave pública. Nenhum filtro de JWT escrito à mão.
 - A role do token é convertida em autoridade do Spring (`ROLE_BUYER` etc.) para uso em `hasRole`.
@@ -344,6 +347,7 @@ Convenções Liquibase (por serviço):
 | POST | `/auth/register`, `/auth/login` | público |
 | GET | `/users/me` | autenticado |
 | PUT | `/users/{id}/role` | ADMIN |
+| POST | `/users/{id}/deactivate`, `/users/{id}/activate` | ADMIN |
 | POST | `/events` | ORGANIZER |
 | PUT | `/events/{id}` | ORGANIZER |
 | POST | `/events/{id}/publish`, `/open-sales`, `/close-sales`, `/cancel` | ORGANIZER |
