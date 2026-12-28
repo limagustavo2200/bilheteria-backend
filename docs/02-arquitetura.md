@@ -121,28 +121,30 @@ O core-service é dividido internamente em módulos (`identity`, `catalog`, `res
 com.gustavo.bilheteria.core
   reservation/
     domain/
-      model/          Agregados, entidades, value objects
+      entity/         Agregados e entidades (Java puro, sem JPA)
+      valueobject/    Value objects
+      enums/          Enumerações
+      gateway/        Interfaces de saída (repositório, publisher, hold store)
       event/          Eventos de domínio
       exception/      Exceções de negócio
     application/
       usecase/        Casos de uso (um por classe)
-      port/in/        Interfaces dos casos de uso
-      port/out/       Gateways (repositório, publisher, hold store)
-    infrastructure/
-      persistence/    JPA entities, mappers, repositórios
+      dto/            Entradas e saídas dos casos de uso
+    infra/
+      controller/     Controllers REST
+      repository/     Entidades JPA, repositórios Spring Data e implementações dos gateways
       messaging/      Publishers e listeners RabbitMQ
       redis/          Implementações com Redis
-      web/            Controllers, DTOs
       config/
   shared/             Money, IDs, outbox, idempotência, tratamento de erros
 ```
 
 Regras (validadas por ArchUnit em cada serviço):
 
-- `domain` não depende de nada (nem Spring, nem JPA).
+- `domain` não depende de nada (nem Spring, nem JPA). A entidade de domínio e a entidade JPA são classes separadas, e a conversão entre elas fica em `infra/repository`.
 - `application` depende só de `domain`.
-- `infrastructure` depende de `application` e `domain`.
-- Dentro do core, um módulo só acessa outro pela interface pública (`port/in`), nunca pelo `domain` ou `infrastructure` do vizinho.
+- `infra` depende de `application` e `domain`.
+- Dentro do core, um módulo só acessa outro pelos casos de uso (`application/usecase`), nunca pelo `domain` ou `infra` do vizinho.
 
 ### 3.6 Comunicação dentro do core-service (ADR-002)
 
@@ -241,7 +243,7 @@ Não usar keyspace notifications do Redis como mecanismo principal: não têm ga
 Implementado no **core-service** e no **payment-service** (os dois que publicam eventos).
 
 - Tabela `outbox` gravada na mesma transação do agregado.
-- A porta `IntegrationEventPublisher` (application) é implementada por um adapter que insere no outbox.
+- O gateway `IntegrationEventPublisher` (domínio) é implementado na infraestrutura por uma classe que insere no outbox.
 - Um relay faz polling a cada 1 s (`FOR UPDATE SKIP LOCKED`, lote de 100), publica com **publisher confirms** e marca `published_at` somente após o ack.
 - Job diário remove registros publicados há mais de 7 dias.
 
@@ -308,7 +310,7 @@ Compensações:
 
 ### 5.11 Gateway de pagamento simulado
 
-Adapter no payment-service que implementa a porta `PaymentGateway`: atraso aleatório (0,5 a 5 s) e taxa de aprovação configurável. Permite forçar cenários por valor (ex.: centavos `,99` sempre recusa; `,98` gera timeout) para testes determinísticos.
+Classe de infraestrutura do payment-service que implementa o gateway `PaymentGateway`: atraso aleatório (0,5 a 5 s) e taxa de aprovação configurável. Permite forçar cenários por valor (ex.: centavos `,99` sempre recusa; `,98` gera timeout) para testes determinísticos.
 
 ### 5.12 Entrada e erros
 
