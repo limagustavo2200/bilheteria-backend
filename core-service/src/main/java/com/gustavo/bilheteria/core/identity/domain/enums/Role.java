@@ -1,5 +1,8 @@
 package com.gustavo.bilheteria.core.identity.domain.enums;
 
+import lombok.Getter;
+
+@Getter
 public enum Role {
 
     BUYER("Comprador"),
@@ -12,9 +15,4 @@ public enum Role {
     Role(String label) {
         this.label = label;
     }
-
-    public String getLabel() {
-        return label;
-    }
-
 }

@@ -130,7 +130,7 @@ class UserTest {
     @Test
     @DisplayName("changeRole altera a role e atualiza a data de alteração")
     void changeRoleUpdatesRoleAndTimestamp() {
-        var user = existingUser(Role.BUYER, true);
+        var user = existingBuyer(true);
 
         user.changeRole(Role.ORGANIZER);
 
@@ -142,7 +142,7 @@ class UserTest {
     @Test
     @DisplayName("changeRole com a mesma role não altera nada")
     void changeRoleToSameRoleDoesNothing() {
-        var user = existingUser(Role.BUYER, true);
+        var user = existingBuyer(true);
 
         user.changeRole(Role.BUYER);
 
@@ -153,7 +153,7 @@ class UserTest {
     @Test
     @DisplayName("changeRole rejeita role nula")
     void changeRoleRejectsNull() {
-        var user = existingUser(Role.BUYER, true);
+        var user = existingBuyer(true);
 
         assertThatThrownBy(() -> user.changeRole(null))
                 .isInstanceOf(ValidationException.class)
@@ -165,7 +165,7 @@ class UserTest {
     @Test
     @DisplayName("deactivate desativa a conta e atualiza a data de alteração")
     void deactivateTurnsUserInactive() {
-        var user = existingUser(Role.BUYER, true);
+        var user = existingBuyer(true);
 
         user.deactivate();
 
@@ -176,7 +176,7 @@ class UserTest {
     @Test
     @DisplayName("deactivate em conta já inativa não altera nada")
     void deactivateInactiveUserDoesNothing() {
-        var user = existingUser(Role.BUYER, false);
+        var user = existingBuyer(false);
 
         user.deactivate();
 
@@ -187,7 +187,7 @@ class UserTest {
     @Test
     @DisplayName("activate reativa a conta e atualiza a data de alteração")
     void activateTurnsUserActive() {
-        var user = existingUser(Role.BUYER, false);
+        var user = existingBuyer(false);
 
         user.activate();
 
@@ -198,7 +198,7 @@ class UserTest {
     @Test
     @DisplayName("activate em conta já ativa não altera nada")
     void activateActiveUserDoesNothing() {
-        var user = existingUser(Role.BUYER, true);
+        var user = existingBuyer(true);
 
         user.activate();
 
@@ -221,8 +221,8 @@ class UserTest {
 
     // --- Helpers ---
 
-    private static User existingUser(Role role, boolean active) {
-        return User.restore(UUID.randomUUID(), "Ana Souza", EMAIL, PASSWORD_HASH, role, active, CREATED_AT, CREATED_AT);
+    private static User existingBuyer(boolean active) {
+        return User.restore(UUID.randomUUID(), "Ana Souza", EMAIL, PASSWORD_HASH, Role.BUYER, active, CREATED_AT, CREATED_AT);
     }
 
 }
